@@ -4,6 +4,9 @@ spring:
     name: lms-service
   profiles:
     active: dev
+  sql:
+    init:
+      mode: always
   jpa:
     hibernate:
       ddl-auto: validate
@@ -37,6 +40,8 @@ app:
 logging:
   level:
     org.hibernate.SQL: debug
+    org.springframework.jdbc.datasource.init: debug
+    org.springframework.boot.sql: debug
 
 ---
 # ===== prod profile: للسيرفر (القيم جاية من environment variables) =====
