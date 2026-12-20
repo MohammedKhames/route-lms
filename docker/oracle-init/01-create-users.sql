@@ -1,0 +1,13 @@
+ALTER SESSION SET CONTAINER = FREEPDB1;
+
+-- schema for lms-service
+CREATE USER lms IDENTIFIED BY lms_pass
+  DEFAULT TABLESPACE users
+  QUOTA UNLIMITED ON users;
+GRANT DB_DEVELOPER_ROLE TO lms;
+
+-- schema for notification-service
+CREATE USER notif IDENTIFIED BY notif_pass
+  DEFAULT TABLESPACE users
+  QUOTA UNLIMITED ON users;
+GRANT DB_DEVELOPER_ROLE TO notif;
