@@ -1,3 +1,51 @@
+# ===== الإعدادات المشتركة =====
 spring:
   application:
     name: notification-service
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.fetch_size: 50
+
+server:
+  port: 8081
+
+---
+# ===== dev profile =====
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:oracle:thin:@//localhost:1521/FREEPDB1
+    username: notif
+    password: notif_pass
+
+app:
+  jwt:
+    secret: dev-secret-key-change-me-0123456789-abcdefghijklmnop
+  internal-key: dev-internal-key
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+
+---
+# ===== prod profile =====
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  internal-key: ${INTERNAL_KEY}
