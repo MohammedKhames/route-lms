@@ -1,3 +1,59 @@
+# ===== الإعدادات المشتركة بين كل الـ profiles =====
 spring:
   application:
     name: lms-service
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.fetch_size: 50
+
+server:
+  port: 8080
+
+---
+# ===== dev profile: للشغل على جهازك =====
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:oracle:thin:@//localhost:1521/FREEPDB1
+    username: lms
+    password: lms_pass
+  data:
+    redis:
+      host: localhost
+      port: 6380
+
+app:
+  jwt:
+    secret: dev-secret-key-change-me-0123456789-abcdefghijklmnop
+  internal-key: dev-internal-key
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+
+---
+# ===== prod profile: للسيرفر (القيم جاية من environment variables) =====
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  internal-key: ${INTERNAL_KEY}
