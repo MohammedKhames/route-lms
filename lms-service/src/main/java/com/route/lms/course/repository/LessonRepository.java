@@ -14,7 +14,7 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
     boolean existsByCourseIdAndOrderIndex(Long courseId, Integer orderIndex);
 
     boolean existsByCourseId(Long courseId);
-
+    long countByCourseId(Long courseId);
     @Query("""
             SELECT new com.route.lms.common.dto.IdCount(l.course.id, COUNT(l))
             FROM Lesson l
