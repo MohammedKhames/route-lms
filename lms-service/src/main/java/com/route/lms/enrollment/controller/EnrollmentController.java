@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import com.route.lms.common.dto.PageResponse;
 import com.route.lms.enrollment.dto.MyEnrollmentResponse;
 import com.route.lms.enrollment.dto.RosterEntryResponse;
+import com.route.lms.enrollment.dto.LeaderboardEntryResponse;
+import com.route.lms.enrollment.service.LeaderboardService;
 
 import java.util.List;
 @RestController
@@ -19,7 +21,7 @@ import java.util.List;
 public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;
-
+    private final LeaderboardService leaderboardService;
     @PostMapping("/cohorts/{id}/enrollments")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('STUDENT')")
@@ -49,4 +51,12 @@ public class EnrollmentController {
                                                     @AuthenticationPrincipal AuthUser currentUser) {
         return enrollmentService.roster(id, page, size, currentUser);
     }
+
+    @GetMapping("/cohorts/{id}/leaderboard")
+    public List<LeaderboardEntryResponse> leaderboard(@PathVariable Long id,
+                                                      @AuthenticationPrincipal AuthUser currentUser) {
+        return leaderboardService.leaderboard(id, currentUser);
+    }
+
+
 }

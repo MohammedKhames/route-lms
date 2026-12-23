@@ -24,4 +24,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     @EntityGraph(attributePaths = "student")
     List<Enrollment> findByCohortIdAndStatus(Long cohortId, EnrollmentStatus status);
 
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findAllByCohortIdAndFinalGradeIsNotNull(Long cohortId);
+
 }
