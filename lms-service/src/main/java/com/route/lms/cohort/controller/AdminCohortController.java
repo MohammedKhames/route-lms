@@ -1,8 +1,10 @@
 package com.route.lms.cohort.controller;
 
+import com.route.lms.cohort.dto.CloseCohortResponse;
 import com.route.lms.cohort.dto.CohortRequest;
 import com.route.lms.cohort.dto.CohortResponse;
 import com.route.lms.cohort.dto.CohortStatusRequest;
+import com.route.lms.cohort.service.CohortClosingService;
 import com.route.lms.cohort.service.CohortService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 public class AdminCohortController {
 
     private final CohortService cohortService;
+    private final CohortClosingService cohortClosingService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -28,5 +31,10 @@ public class AdminCohortController {
     public CohortResponse changeStatus(@PathVariable Long id,
                                        @Valid @RequestBody CohortStatusRequest request) {
         return cohortService.changeStatus(id, request.status());
+    }
+
+    @PostMapping("/{id}/close")
+    public CloseCohortResponse close(@PathVariable Long id) {
+        return cohortClosingService.close(id);
     }
 }

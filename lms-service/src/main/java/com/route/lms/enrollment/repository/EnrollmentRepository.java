@@ -21,6 +21,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     @EntityGraph(attributePaths = "student")
     Page<Enrollment> findByCohortId(Long cohortId, Pageable pageable);
-
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findByCohortIdAndStatus(Long cohortId, EnrollmentStatus status);
 
 }
