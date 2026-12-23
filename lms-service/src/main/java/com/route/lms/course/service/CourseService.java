@@ -19,7 +19,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.route.lms.course.dto.LessonRequest;
+import com.route.lms.course.dto.LessonResponse;
+import com.route.lms.course.entity.Lesson;
+import com.route.lms.course.repository.LessonRepository;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +36,7 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final TagRepository tagRepository;
     private final UserRepository userRepository;
+    private final LessonRepository lessonRepository;
 
     @Transactional
     public CourseResponse create(CourseRequest request, AuthUser currentUser) {
@@ -76,6 +80,65 @@ public class CourseService {
         course.setTags(resolveTags(request.tags()));
 
         log.info("Course {} updated by user {}", id, currentUser.id());
+        return CourseResponse.from(course);
+    }
+
+
+    @Transactional
+    public LessonResponse addLesson(Long courseId, LessonRequest request, AuthUser currentUser) {
+        Course course = findCourse(courseId);
+        checkCanManage(course, currentUser);
+
+        if (course.getStatus() == CourseStatus.ARCHIVED) {
+            throw new ConflictException("COURSE_ARCHIVED", "Lessons cannot be added to an archived course");
+        }
+        if (lessonRepository.existsByCourseIdAndOrderIndex(courseId, request.orderIndex())) {
+            throw new ConflictException("DUPLICATE_ORDER_INDEX",
+                    "A lesson with orderIndex " + request.orderIndex() + " already exists in this course");
+        }
+
+        Lesson lesson = Lesson.builder()
+                .title(request.title().trim())
+                .content(request.content())
+                .orderIndex(request.orderIndex())
+                .durationMinutes(request.durationMinutes())
+                .build();
+        course.addLesson(lesson);
+
+        Lesson saved = lessonRepository.save(lesson);
+        log.info("Lesson {} added to course {}", saved.getId(), courseId);
+        return LessonResponse.from(saved);
+    }
+
+    @Transactional
+    public CourseResponse publish(Long courseId, AuthUser currentUser) {
+        Course course = findCourse(courseId);
+        checkCanManage(course, currentUser);
+
+        if (course.getStatus() != CourseStatus.DRAFT) {
+            throw new ConflictException("INVALID_COURSE_STATUS", "Only a DRAFT course can be published");
+        }
+        if (!lessonRepository.existsByCourseId(courseId)) {
+            throw new BusinessRuleException("COURSE_HAS_NO_LESSONS",
+                    "A course needs at least one lesson before it can be published");
+        }
+
+        course.setStatus(CourseStatus.PUBLISHED);
+        log.info("Course {} published", courseId);
+        return CourseResponse.from(course);
+    }
+
+    @Transactional
+    public CourseResponse archive(Long courseId, AuthUser currentUser) {
+        Course course = findCourse(courseId);
+        checkCanManage(course, currentUser);
+
+        if (course.getStatus() != CourseStatus.PUBLISHED) {
+            throw new ConflictException("INVALID_COURSE_STATUS", "Only a PUBLISHED course can be archived");
+        }
+
+        course.setStatus(CourseStatus.ARCHIVED);
+        log.info("Course {} archived", courseId);
         return CourseResponse.from(course);
     }
 

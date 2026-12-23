@@ -10,7 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
+import com.route.lms.course.dto.LessonRequest;
+import com.route.lms.course.dto.LessonResponse;
 @RestController
 @RequestMapping("/api/v1/courses")
 @RequiredArgsConstructor
@@ -32,5 +33,29 @@ public class CourseController {
                                  @Valid @RequestBody CourseRequest request,
                                  @AuthenticationPrincipal AuthUser currentUser) {
         return courseService.update(id, request, currentUser);
+    }
+
+
+    @PostMapping("/{id}/lessons")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    public LessonResponse addLesson(@PathVariable Long id,
+                                    @Valid @RequestBody LessonRequest request,
+                                    @AuthenticationPrincipal AuthUser currentUser) {
+        return courseService.addLesson(id, request, currentUser);
+    }
+
+    @PatchMapping("/{id}/publish")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    public CourseResponse publish(@PathVariable Long id,
+                                  @AuthenticationPrincipal AuthUser currentUser) {
+        return courseService.publish(id, currentUser);
+    }
+
+    @PatchMapping("/{id}/archive")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    public CourseResponse archive(@PathVariable Long id,
+                                  @AuthenticationPrincipal AuthUser currentUser) {
+        return courseService.archive(id, currentUser);
     }
 }
