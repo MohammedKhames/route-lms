@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
+import com.route.lms.assignment.dto.GradeRequest;
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -25,5 +25,19 @@ public class SubmissionController {
                                      @Valid @RequestBody SubmissionRequest request,
                                      @AuthenticationPrincipal AuthUser currentUser) {
         return submissionService.submit(id, request, currentUser);
+    }
+
+    @PutMapping("/submissions/{id}/grade")
+    @PreAuthorize("hasRole('INSTRUCTOR')")
+    public SubmissionResponse grade(@PathVariable Long id,
+                                    @Valid @RequestBody GradeRequest request,
+                                    @AuthenticationPrincipal AuthUser currentUser) {
+        return submissionService.grade(id, request, currentUser);
+    }
+
+    @GetMapping("/submissions/{id}")
+    public SubmissionResponse getById(@PathVariable Long id,
+                                      @AuthenticationPrincipal AuthUser currentUser) {
+        return submissionService.getById(id, currentUser);
     }
 }
