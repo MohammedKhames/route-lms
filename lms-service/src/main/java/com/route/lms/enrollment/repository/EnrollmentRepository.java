@@ -15,10 +15,12 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     boolean existsByStudentIdAndCohortCourseIdAndStatus(Long studentId, Long courseId, EnrollmentStatus status);
 
     long countByCohortIdAndStatus(Long cohortId, EnrollmentStatus status);
-
+    boolean existsByStudentIdAndCohortIdAndStatus(Long studentId, Long cohortId, EnrollmentStatus status);
     @EntityGraph(attributePaths = {"cohort", "cohort.course"})
     List<Enrollment> findByStudentIdOrderByEnrolledAtDesc(Long studentId);
 
     @EntityGraph(attributePaths = "student")
     Page<Enrollment> findByCohortId(Long cohortId, Pageable pageable);
+
+
 }
