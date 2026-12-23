@@ -15,3 +15,20 @@ select l1_0.course_id,l1_0.id,l1_0.content,l1_0.duration_minutes,l1_0.order_inde
 ```sql
 select c1_0.id,c1_0.created_at,c1_0.description,c1_0.instructor_id,i1_0.id,i1_0.created_at,i1_0.email,i1_0.full_name,i1_0.password,i1_0.phone,i1_0.role,l1_0.course_id,l1_0.id,l1_0.content,l1_0.duration_minutes,l1_0.order_index,l1_0.title,c1_0.course_level,c1_0.prerequisite_id,c1_0.status,t1_0.course_id,t1_1.id,t1_1.name,c1_0.title,c1_0.updated_at from courses c1_0 join users i1_0 on i1_0.id=c1_0.instructor_id left join course_tags t1_0 on c1_0.id=t1_0.course_id left join tags t1_1 on t1_1.id=t1_0.tag_id left join lessons l1_0 on c1_0.id=l1_0.course_id where c1_0.id=? order by l1_0.order_index
 ```
+
+
+
+## Redis cache proof
+
+First call to `GET /api/v1/courses/1` runs the JOIN FETCH query above and stores the result in Redis.
+Second call to the same course: **no SQL in the log** — the response comes from Redis.
+
+```text
+$ docker exec -it route-redis redis-cli keys "*"
+1) "courses::1"
+
+$ docker exec -it route-redis redis-cli ttl "courses::1"
+(integer) 534
+```
+
+After `POST /api/v1/courses/1/lessons`, the key is evicted (`@CacheEvict`) and the next call queries Oracle again.

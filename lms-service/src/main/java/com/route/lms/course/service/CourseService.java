@@ -34,6 +34,8 @@ import com.route.lms.course.entity.CourseLevel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 @Slf4j
 @Service
@@ -67,6 +69,7 @@ public class CourseService {
         return CourseResponse.from(saved);
     }
 
+    @CacheEvict(cacheNames = "courses", key = "#id")
     @Transactional
     public CourseResponse update(Long id, CourseRequest request, AuthUser currentUser) {
         Course course = findCourse(id);
@@ -92,6 +95,7 @@ public class CourseService {
     }
 
 
+    @CacheEvict(cacheNames = "courses", key = "#courseId")
     @Transactional
     public LessonResponse addLesson(Long courseId, LessonRequest request, AuthUser currentUser) {
         Course course = findCourse(courseId);
@@ -118,6 +122,7 @@ public class CourseService {
         return LessonResponse.from(saved);
     }
 
+    @CacheEvict(cacheNames = "courses", key = "#courseId")
     @Transactional
     public CourseResponse publish(Long courseId, AuthUser currentUser) {
         Course course = findCourse(courseId);
@@ -136,6 +141,7 @@ public class CourseService {
         return CourseResponse.from(course);
     }
 
+    @CacheEvict(cacheNames = "courses", key = "#courseId")
     @Transactional
     public CourseResponse archive(Long courseId, AuthUser currentUser) {
         Course course = findCourse(courseId);
@@ -177,6 +183,9 @@ public class CourseService {
 
         return PageResponse.from(result);
     }
+
+
+    @Cacheable(cacheNames = "courses", key = "#id")
     @Transactional(readOnly = true)
     public CourseResponse getById(Long id) {
         Course course = courseRepository.findDetailsById(id)

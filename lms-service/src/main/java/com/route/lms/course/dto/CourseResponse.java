@@ -4,7 +4,7 @@ import com.route.lms.course.entity.Course;
 import com.route.lms.course.entity.CourseLevel;
 import com.route.lms.course.entity.CourseStatus;
 import com.route.lms.course.entity.Tag;
-
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,7 +21,7 @@ public record CourseResponse(
         List<LessonResponse> lessons,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
-) {
+) implements Serializable {
 
     public static CourseResponse from(Course course) {
         return new CourseResponse(
