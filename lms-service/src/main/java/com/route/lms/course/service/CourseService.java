@@ -27,12 +27,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import com.route.lms.common.dto.PageResponse;
+import com.route.lms.common.exception.BadRequestException;
+import com.route.lms.course.dto.CourseSummaryResponse;
+import com.route.lms.course.entity.CourseLevel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CourseService {
 
+public class CourseService {
+    private static final int MAX_PAGE_SIZE = 50;
     private final CourseRepository courseRepository;
     private final TagRepository tagRepository;
     private final UserRepository userRepository;
@@ -140,6 +148,34 @@ public class CourseService {
         course.setStatus(CourseStatus.ARCHIVED);
         log.info("Course {} archived", courseId);
         return CourseResponse.from(course);
+    }
+
+
+    @Transactional(readOnly = true)
+    public PageResponse<CourseSummaryResponse> list(String q, CourseLevel level, String tag,
+                                                    int page, int size, String sort) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+
+        Sort sorting = switch (sort) {
+            case "title" -> Sort.by("title").ascending();
+            case "newest" -> Sort.by("createdAt").descending();
+            default -> throw new BadRequestException("INVALID_SORT", "sort must be 'title' or 'newest'");
+        };
+
+        String titlePattern = (q == null || q.isBlank())
+                ? null
+                : "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
+        String tagName = (tag == null || tag.isBlank())
+                ? null
+                : tag.trim().toLowerCase(Locale.ROOT);
+
+        Page<CourseSummaryResponse> result = courseRepository
+                .search(CourseStatus.PUBLISHED, titlePattern, level, tagName,
+                        PageRequest.of(safePage, safeSize, sorting))
+                .map(CourseSummaryResponse::from);
+
+        return PageResponse.from(result);
     }
 
     // ===== helpers =====

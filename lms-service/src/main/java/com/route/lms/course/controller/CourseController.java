@@ -12,6 +12,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import com.route.lms.course.dto.LessonRequest;
 import com.route.lms.course.dto.LessonResponse;
+import com.route.lms.common.dto.PageResponse;
+import com.route.lms.course.dto.CourseSummaryResponse;
+import com.route.lms.course.entity.CourseLevel;
+
 @RestController
 @RequestMapping("/api/v1/courses")
 @RequiredArgsConstructor
@@ -57,5 +61,16 @@ public class CourseController {
     public CourseResponse archive(@PathVariable Long id,
                                   @AuthenticationPrincipal AuthUser currentUser) {
         return courseService.archive(id, currentUser);
+    }
+
+    @GetMapping
+    public PageResponse<CourseSummaryResponse> list(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) CourseLevel level,
+            @RequestParam(required = false) String tag,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "newest") String sort) {
+        return courseService.list(q, level, tag, page, size, sort);
     }
 }
