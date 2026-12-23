@@ -17,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.route.lms.enrollment.event.EnrollmentConfirmed;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Slf4j
 @Service
@@ -26,6 +28,7 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final CohortRepository cohortRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public EnrollmentResponse enroll(Long cohortId, AuthUser currentUser) {
@@ -64,7 +67,13 @@ public class EnrollmentService {
 
         Enrollment saved = enrollmentRepository.save(enrollment);
         log.info("Student {} enrolled in cohort {}", studentId, cohortId);
-
+        eventPublisher.publishEvent(new EnrollmentConfirmed(
+                saved.getId(),
+                studentId,
+                currentUser.fullName(),
+                cohort.getCourse().getTitle(),
+                cohort.getName()
+        ));
         return EnrollmentResponse.from(saved);
     }
 }
