@@ -9,13 +9,20 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
+import java.util.Optional;
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
     boolean existsByTitle(String title);
 
     boolean existsByTitleAndIdNot(String title, Long id);
-
+    @Query("""
+            SELECT c FROM Course c
+            JOIN FETCH c.instructor
+            LEFT JOIN FETCH c.tags
+            LEFT JOIN FETCH c.lessons
+            WHERE c.id = :id
+            """)
+    Optional<Course> findDetailsById(@Param("id") Long id);
     @EntityGraph(attributePaths = "instructor")
     @Query("""
             SELECT c FROM Course c

@@ -73,4 +73,9 @@ public class CourseController {
             @RequestParam(defaultValue = "newest") String sort) {
         return courseService.list(q, level, tag, page, size, sort);
     }
+
+    @GetMapping("/{id}")
+    public CourseResponse getById(@PathVariable Long id) {
+        return courseService.getById(id);
+    }
 }

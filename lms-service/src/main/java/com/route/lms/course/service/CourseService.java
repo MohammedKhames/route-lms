@@ -177,7 +177,12 @@ public class CourseService {
 
         return PageResponse.from(result);
     }
-
+    @Transactional(readOnly = true)
+    public CourseResponse getById(Long id) {
+        Course course = courseRepository.findDetailsById(id)
+                .orElseThrow(() -> new NotFoundException("Course not found"));
+        return CourseResponse.from(course);
+    }
     // ===== helpers =====
 
     Course findCourse(Long id) {
