@@ -8,7 +8,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import com.route.lms.common.dto.PageResponse;
+import com.route.lms.enrollment.dto.MyEnrollmentResponse;
+import com.route.lms.enrollment.dto.RosterEntryResponse;
 
+import java.util.List;
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -22,5 +26,27 @@ public class EnrollmentController {
     public EnrollmentResponse enroll(@PathVariable Long id,
                                      @AuthenticationPrincipal AuthUser currentUser) {
         return enrollmentService.enroll(id, currentUser);
+    }
+
+    @DeleteMapping("/enrollments/{id}")
+    @PreAuthorize("hasRole('STUDENT')")
+    public EnrollmentResponse withdraw(@PathVariable Long id,
+                                       @AuthenticationPrincipal AuthUser currentUser) {
+        return enrollmentService.withdraw(id, currentUser);
+    }
+
+    @GetMapping("/enrollments/me")
+    @PreAuthorize("hasRole('STUDENT')")
+    public List<MyEnrollmentResponse> myEnrollments(@AuthenticationPrincipal AuthUser currentUser) {
+        return enrollmentService.myEnrollments(currentUser);
+    }
+
+    @GetMapping("/admin/cohorts/{id}/enrollments")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR')")
+    public PageResponse<RosterEntryResponse> roster(@PathVariable Long id,
+                                                    @RequestParam(defaultValue = "0") int page,
+                                                    @RequestParam(defaultValue = "10") int size,
+                                                    @AuthenticationPrincipal AuthUser currentUser) {
+        return enrollmentService.roster(id, page, size, currentUser);
     }
 }
