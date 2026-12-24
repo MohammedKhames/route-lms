@@ -1,27 +1,29 @@
 package com.route.lms.assignment.service;
 
+import com.route.lms.assignment.dto.GradeRequest;
 import com.route.lms.assignment.dto.SubmissionRequest;
 import com.route.lms.assignment.dto.SubmissionResponse;
 import com.route.lms.assignment.entity.Assignment;
 import com.route.lms.assignment.entity.Submission;
+import com.route.lms.assignment.entity.SubmissionStatus;
+import com.route.lms.assignment.event.SubmissionGraded;
 import com.route.lms.assignment.policy.LatePolicyFactory;
 import com.route.lms.assignment.repository.AssignmentRepository;
 import com.route.lms.assignment.repository.SubmissionRepository;
+import com.route.lms.common.exception.BadRequestException;
 import com.route.lms.common.exception.ConflictException;
 import com.route.lms.common.exception.NotFoundException;
 import com.route.lms.common.security.AuthUser;
 import com.route.lms.enrollment.entity.EnrollmentStatus;
 import com.route.lms.enrollment.repository.EnrollmentRepository;
+import com.route.lms.user.entity.Role;
 import com.route.lms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.route.lms.assignment.dto.GradeRequest;
-import com.route.lms.assignment.entity.SubmissionStatus;
-import com.route.lms.common.exception.BadRequestException;
-import com.route.lms.user.entity.Role;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -38,6 +40,7 @@ public class SubmissionService {
     private final UserRepository userRepository;
     private final LatePolicyFactory latePolicyFactory;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;   // 🆕
 
     @Transactional
     public SubmissionResponse submit(Long assignmentId, SubmissionRequest request, AuthUser currentUser) {
@@ -92,6 +95,13 @@ public class SubmissionService {
         submission.setFinalScore(finalScore);
         submission.setFeedback(request.feedback());
         submission.setStatus(SubmissionStatus.GRADED);
+
+        // 🆕 delivered to listeners only after this transaction commits
+        eventPublisher.publishEvent(new SubmissionGraded(
+                submission.getId(),
+                submission.getStudent().getId(),
+                assignment.getTitle(),
+                finalScore));
 
         log.info("Submission {} graded: score={}, finalScore={}", submissionId, request.score(), finalScore);
         return SubmissionResponse.from(submission);
