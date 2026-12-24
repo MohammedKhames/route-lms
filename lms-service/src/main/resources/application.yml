@@ -32,6 +32,10 @@ app:
     allowed-origin: http://localhost:3000
   aop:
     slow-method-threshold: 500ms
+  notification:
+    timeout: 5s
+    max-concurrent: 5
+
 
 springdoc:
   swagger-ui:
@@ -56,6 +60,8 @@ app:
   jwt:
     secret: dev-secret-key-change-me-0123456789-abcdefghijklmnop
   internal-key: dev-internal-key
+  notification:
+    base-url: http://localhost:8081
 
 logging:
   level:
@@ -82,5 +88,7 @@ app:
   jwt:
     secret: ${JWT_SECRET}
   internal-key: ${INTERNAL_KEY}
+  notification:
+    base-url: ${NOTIFICATION_URL:http://notification-service:8081}
   cors:
     allowed-origin: ${CORS_ORIGIN:http://localhost:3000}
