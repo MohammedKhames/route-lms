@@ -33,6 +33,10 @@ app:
   aop:
     slow-method-threshold: 500ms
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
 ---
 # ===== dev profile: للشغل على جهازك =====
 spring:
