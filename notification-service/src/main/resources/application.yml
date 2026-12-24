@@ -4,6 +4,9 @@ spring:
     name: notification-service
   profiles:
     active: dev
+  sql:
+    init:
+      mode: always
   jpa:
     hibernate:
       ddl-auto: validate
