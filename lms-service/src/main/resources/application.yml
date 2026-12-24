@@ -30,6 +30,8 @@ app:
     lock-duration: 15m
   cors:
     allowed-origin: http://localhost:3000
+  aop:
+    slow-method-threshold: 500ms
 
 ---
 # ===== dev profile: للشغل على جهازك =====
