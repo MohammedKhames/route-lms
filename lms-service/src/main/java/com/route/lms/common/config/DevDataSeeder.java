@@ -22,7 +22,7 @@ import java.util.Set;
 
 @Slf4j
 @Component
-@Profile("dev")
+@Profile({"dev", "demo"})
 @RequiredArgsConstructor
 public class DevDataSeeder {
 

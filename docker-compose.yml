@@ -51,7 +51,7 @@ services:
     image: route-lms/lms-service
     container_name: route-lms
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      SPRING_PROFILES_ACTIVE: prod,demo
       DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
       DB_USERNAME: lms
       DB_PASSWORD: ${LMS_DB_PASSWORD}
